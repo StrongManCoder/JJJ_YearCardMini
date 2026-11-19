@@ -17,7 +17,7 @@
         <view class="vip-tag-header" wx:if="{{spot.is_vip_exclusive}}">✨ 臻选专属</view>
         <view class="featured-tag-header" wx:if="{{spot.is_featured}}">🌟 官方精选</view>
       </view>
-      <text class="category-name">{{spot.province}} · {{spot.district || spot.city}} · {{spot.category}}</text>
+      <text class="category-name">{{spot.regionText}}</text>
     </view>
   </view>
 
@@ -210,7 +210,7 @@
 
       <!-- 嵌入式导航按钮 -->
       <button class="btn btn-primary full-nav-btn" bindtap="openNavigation">
-        🧭 调起微信内置地图并导航 ({{spot.province}} · {{spot.district || spot.city}})
+        🧭 调起微信内置地图并导航 ({{spot.regionText}})
       </button>
     </view>
 

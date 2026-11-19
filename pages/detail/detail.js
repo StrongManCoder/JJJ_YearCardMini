@@ -77,9 +77,20 @@ Page({
       return String(l.scenicId) === String(spot.id);
     });
 
+    // 地区显示去重：province/city/district 语义重复的只保留一个
+    // （"北京 · 北京市 · 昌平区"→"北京 · 昌平区"；比较时忽略结尾"市"字）
+    const regionParts = [];
+    [spot.province, spot.city, spot.district].forEach(p => {
+      if (!p) return;
+      const key = p.replace(/市$/, '');
+      const dup = regionParts.some(r => r.replace(/市$/, '') === key);
+      if (!dup) regionParts.push(p);
+    });
+
     this.setData({
       spot: {
         ...spot,
+        regionText: regionParts.join(' · '),
         availability: avail,
         usage: usage,
         timeSummary: timeSummary
