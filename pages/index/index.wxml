@@ -1,0 +1,368 @@
+<!-- pages/index/index.wxml - 景区大厅 -->
+<view class="page-container">
+
+  <!-- 1. 顶部 Header 与 搜索定位 -->
+  <view class="header-box">
+    <view class="header-title-row">
+      <view class="app-brand">
+        <text class="brand-title">京津冀旅游年卡</text>
+        <view class="brand-tag">2027臻选版</view>
+      </view>
+      <view class="location-pill" bindtap="refreshLocation">
+        <text class="loc-icon">📍</text>
+        <text class="loc-text">{{userLocationName || '点击定位'}}</text>
+      </view>
+    </view>
+
+    <!-- 搜索输入框 -->
+    <view class="search-bar">
+      <text class="search-icon">🔍</text>
+      <input 
+        class="search-input" 
+        placeholder="搜索景区名称、区县、例如：汽车博物馆、慕田峪" 
+        value="{{searchKeyword}}" 
+        bindinput="onSearchInput"
+        confirm-type="search"
+      />
+      <text class="clear-btn" wx:if="{{searchKeyword}}" bindtap="onClearSearch">✕</text>
+    </view>
+
+    <!-- 年卡使用与回本总览小看板 -->
+    <view class="stats-card">
+      <view class="stat-item" bindtap="quickFilterAll">
+        <text class="stat-num">{{stats.totalScenics || 125}}</text>
+        <text class="stat-label">总景区</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item" bindtap="quickFilterAvailable">
+        <text class="stat-num text-success">{{availableCount}}</text>
+        <text class="stat-label">当前可用</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item" bindtap="quickFilterRemaining">
+        <text class="stat-num text-primary">{{stats.remainingCount || 0}}</text>
+        <text class="stat-label">待玩未用完</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item" bindtap="quickFilterExhausted">
+        <text class="stat-num text-warning">{{stats.visitedSpotsCount || 0}}</text>
+        <text class="stat-label">已打卡用完</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. 核心多维筛选面板 -->
+  <view class="filter-wrapper">
+    <!-- 快捷维度 1: 次数与特色权益筛选（去重后一键查阅） -->
+    <scroll-view class="scroll-tabs" scroll-x enable-flex>
+      <view class="chips-inner">
+      <view 
+        class="tab-chip {{quotaFilter === 'all' ? 'active' : ''}}" 
+        bindtap="setQuotaFilter" 
+        data-val="all">
+        全部 ({{allScenics.length || 125}})
+      </view>
+      <view 
+        class="tab-chip {{quotaFilter === 'vip' ? 'active' : ''}}" 
+        bindtap="setQuotaFilter" 
+        data-val="vip">
+        ✨ 臻选专属 ({{vipCount || 12}})
+      </view>
+      <view 
+        class="tab-chip {{quotaFilter === 'featured' ? 'active' : ''}}" 
+        bindtap="setQuotaFilter" 
+        data-val="featured">
+        🌟 官方精选 ({{featuredCount || 28}})
+      </view>
+      <view 
+        class="tab-chip {{quotaFilter === 'unvisited' ? 'active' : ''}}" 
+        bindtap="setQuotaFilter" 
+        data-val="unvisited">
+        🌱 未去过/待打卡
+      </view>
+      <view 
+        class="tab-chip {{quotaFilter === 'exhausted' ? 'active' : ''}}" 
+        bindtap="setQuotaFilter" 
+        data-val="exhausted">
+        ✅ 已去过/已用完 ({{stats.visitedSpotsCount || 0}})
+      </view>
+      <view 
+        class="tab-chip {{quotaFilter === 'unlimited' ? 'active' : ''}}" 
+        bindtap="setQuotaFilter" 
+        data-val="unlimited">
+        ♾️ 不限次畅玩
+      </view>
+      </view>
+    </scroll-view>
+
+    <!-- 快捷维度 2: 可用时间段状态（核心诉求） -->
+    <scroll-view class="scroll-tabs scroll-tabs-sub" scroll-x enable-flex>
+      <view class="chips-inner">
+      <view 
+        class="time-chip {{timeFilter === 'all' ? 'active' : ''}}" 
+        bindtap="setTimeFilter" 
+        data-val="all">
+        所有时间
+      </view>
+      <view 
+        class="time-chip {{timeFilter === 'available' ? 'active' : ''}}" 
+        bindtap="setTimeFilter" 
+        data-val="available">
+        🟢 当前在接待期
+      </view>
+      <view 
+        class="time-chip {{timeFilter === 'nobooking' ? 'active' : ''}}" 
+        bindtap="setTimeFilter" 
+        data-val="nobooking">
+        ⚡ 免预约直接去
+      </view>
+      <view 
+        class="time-chip {{timeFilter === 'early' ? 'active' : ''}}" 
+        bindtap="setTimeFilter" 
+        data-val="early">
+        🎁 提前接待中
+      </view>
+      <view 
+        class="time-chip {{timeFilter === 'upcoming' ? 'active' : ''}}" 
+        bindtap="setTimeFilter" 
+        data-val="upcoming">
+        ⏳ 即将开放
+      </view>
+      </view>
+    </scroll-view>
+
+    <!-- 快捷维度 3: 区域与城市筛选 (chips 横向滚动流排布) -->
+    <view class="region-row-container flex-between">
+      <scroll-view class="region-unified-scroll" scroll-x enable-flex>
+        <view class="region-chips-inner">
+          <view
+            class="region-chip {{selectedRegionKey === 'all' ? 'active' : ''}}"
+            bindtap="onSelectRegion"
+            data-key="all"
+            data-prov="all"
+            data-dist="">
+            全部地区 ({{allScenics.length || 125}})
+          </view>
+          <view
+            class="region-chip {{selectedRegionKey === 'bj_all' ? 'active' : ''}}"
+            bindtap="onSelectRegion"
+            data-key="bj_all"
+            data-prov="北京"
+            data-dist="">
+            北京全域 ({{beijingCount || 75}})
+          </view>
+          <block wx:for="{{beijingDistricts}}" wx:key="name">
+            <view
+              class="region-chip {{selectedRegionKey === item.name ? 'active' : ''}}"
+              bindtap="onSelectRegion"
+              data-key="{{item.name}}"
+              data-prov="北京"
+              data-dist="{{item.name}}">
+              {{item.name}} ({{item.count}})
+            </view>
+          </block>
+          <view
+            class="region-chip {{selectedRegionKey === 'tj_all' ? 'active' : ''}}"
+            bindtap="onSelectRegion"
+            data-key="tj_all"
+            data-prov="天津"
+            data-dist="">
+            天津 ({{tianjinCount || 8}})
+          </view>
+          <view
+            class="region-chip {{selectedRegionKey === 'hb_all' ? 'active' : ''}}"
+            bindtap="onSelectRegion"
+            data-key="hb_all"
+            data-prov="河北"
+            data-dist="">
+            河北 ({{hebeiCount || 42}})
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 排序快捷微胶囊 (极简紧凑) -->
+      <view class="sort-selector-compact flex-row" bindtap="toggleSortMenu">
+        <text class="sort-icon">⇅</text>
+        <text class="sort-text">{{sortShortLabel || '排序'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 3. 景区列表展示 -->
+  <view class="scenic-list">
+    <view class="list-summary-bar flex-between">
+      <text class="summary-text">共筛选出 <text class="highlight">{{filteredScenics.length}}</text> 个景点</text>
+      <text class="order-tip" wx:if="{{currentSort === 'distance'}}">已按距离您最近排序</text>
+    </view>
+
+    <!-- 景点卡片 -->
+    <block wx:for="{{filteredScenics}}" wx:key="id">
+      <view class="scenic-card" bindtap="goToDetail" data-id="{{item.id}}">
+        
+        <!-- 头部：名称与等级状态 -->
+        <view class="card-head flex-between">
+          <view class="name-box flex-row">
+            <text class="scenic-title">{{item.name}}</text>
+            <view class="badge badge-gold" wx:if="{{item.level}}">{{item.level}}</view>
+            <view class="badge-tag new-tag" wx:if="{{item.is_new}}">新增</view>
+          </view>
+          
+          <!-- 可用状态胶囊 -->
+          <view class="badge {{item.availability.badgeClass}}">
+            {{item.availability.statusText}}
+          </view>
+        </view>
+
+        <!-- 专属升级/特色标签 -->
+        <view class="tags-row flex-row" wx:if="{{item.is_vip_exclusive || item.is_featured || (item.sub_projects && item.sub_projects.length > 0)}}">
+          <view class="badge-tag vip-tag" wx:if="{{item.is_vip_exclusive}}">✨ 臻选版专属权益升级</view>
+          <view class="badge-tag featured-tag" wx:if="{{item.is_featured}}">🌟 官方精选推荐</view>
+          <view class="badge-tag group-tag" wx:if="{{item.sub_projects && item.sub_projects.length > 0}}">🎭 含 {{item.sub_projects.length}} 项可选内容</view>
+        </view>
+
+        <!-- 关键核心 1: 精确可用时间段与规则展示 -->
+        <view class="info-row time-row">
+          <text class="row-icon">📅</text>
+          <view class="row-content">
+            <view class="time-main-text">
+              <text class="time-label">接待时段：</text>
+              <text class="time-val">{{item.timeSummary}}</text>
+            </view>
+            <!-- 详细提示与预约要求 -->
+            <view class="rule-hint flex-row" wx:if="{{item.booking_required || item.holiday_disabled || item.monday_closed}}">
+              <view class="hint-pill booking" wx:if="{{item.booking_required}}">需提前预约</view>
+              <view class="hint-pill holiday" wx:if="{{item.holiday_disabled}}">节假日不可用</view>
+              <view class="hint-pill closed" wx:if="{{item.monday_closed}}">周一闭馆</view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 关键核心 2: 景点位置与距离 -->
+        <view class="info-row loc-row flex-between">
+          <view class="loc-left flex-row">
+            <text class="row-icon">📍</text>
+            <text class="loc-address">{{item.province}} · {{item.district || item.city}} | {{item.address}}</text>
+          </view>
+          <view class="distance-tag" wx:if="{{item.distanceFormatted}}">
+            <text>距您 {{item.distanceFormatted}}</text>
+          </view>
+        </view>
+
+        <!-- 关键核心 3: 次数管理与额度状态条 (极简紧凑单行排布) -->
+        <view class="quota-progress-box">
+          <view class="quota-row flex-between">
+            <view class="quota-desc-left flex-row">
+              <text class="price-label">原价</text>
+              <text class="price-val">¥{{item.price}}</text>
+              <view class="quota-badge">{{item.quota_desc}}</view>
+            </view>
+            <view class="quota-status-right flex-row">
+              <text class="usage-text {{item.usage.isExhausted ? 'text-exhausted' : 'text-active'}}">已去 {{item.usage.usedCount}}/{{item.usage.isUnlimited ? '∞' : item.usage.quotaCount}}次</text>
+              <view class="status-pill {{item.usage.isExhausted ? 'pill-gray' : (item.usage.usedCount > 0 ? 'pill-blue' : 'pill-green')}}">{{item.usage.isExhausted ? '已用完' : (item.usage.usedCount > 0 ? '剩' + (item.usage.quotaCount - item.usage.usedCount) + '次' : '未去过')}}</view>
+            </view>
+          </view>
+
+          <!-- 贴底细平滑进度条 (仅去过时在底边显现，不占用纵向高度) -->
+          <view class="quota-progress-line" wx:if="{{!item.usage.isUnlimited && item.usage.usedCount > 0}}">
+            <view 
+              class="quota-progress-fill {{item.usage.isExhausted ? 'exhausted' : ''}}" 
+              style="width: {{item.usage.progressPercent}}%;">
+            </view>
+          </view>
+        </view>
+
+        <!-- 底部快捷操作条 -->
+        <view class="card-footer flex-between" catchtap="stopBubble">
+          <view class="card-btn nav-btn" catchtap="onQuickNav" data-spot="{{item}}">
+            <text class="btn-icon">🧭</text>
+            <text>一键导航</text>
+          </view>
+          
+          <view class="card-btn-group flex-row">
+            <view 
+              class="card-btn checkin-btn {{item.usage.isExhausted ? 'btn-exhausted' : 'btn-checkin-active'}}" 
+              catchtap="openCheckinModal" 
+              data-spot="{{item}}">
+              <text class="btn-icon">{{item.usage.usedCount > 0 ? '📝' : '➕'}}</text>
+              <text>{{item.usage.usedCount > 0 ? '管理/再打卡' : '打卡去过'}}</text>
+            </view>
+          </view>
+        </view>
+
+      </view>
+    </block>
+
+    <!-- 空列表提示 -->
+    <view class="empty-box" wx:if="{{filteredScenics.length === 0}}">
+      <view class="empty-icon">🏖️</view>
+      <text class="empty-text">未找到符合条件的景区</text>
+      <text class="btn btn-outline btn-sm" style="margin-top: 20rpx;" bindtap="resetFilters">重置全部筛选</text>
+    </view>
+  </view>
+
+  <!-- 4. 打卡记账快捷弹窗 -->
+  <view class="modal-mask" wx:if="{{showCheckinModal}}" bindtap="closeCheckinModal">
+    <view class="modal-content" catchtap="stopBubble">
+      <view class="modal-title-row flex-between">
+        <text class="modal-title">🎉 记录游玩打卡</text>
+        <text class="close-x" bindtap="closeCheckinModal">✕</text>
+      </view>
+
+      <!-- 表单主体可滚动（小屏/键盘弹起时不被截断） -->
+      <scroll-view scroll-y class="modal-scroll-area">
+        <view class="modal-spot-info">
+          <text class="modal-spot-name">{{activeModalSpot.name}}</text>
+          <text class="modal-spot-quota">额度：{{activeModalSpot.quota_desc}} (门票原价 ¥{{activeModalSpot.price}})</text>
+        </view>
+
+        <!-- 表单项 -->
+        <view class="form-item">
+          <text class="form-label">游玩日期</text>
+          <picker mode="date" value="{{checkinForm.date}}" bindchange="onDateChange">
+            <view class="picker-val flex-between">
+              <text>{{checkinForm.date}}</text>
+              <text class="picker-arrow">📅 更改</text>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">节约门票金额 (元)</text>
+          <input
+            class="form-input"
+            type="digit"
+            value="{{checkinForm.costSaved}}"
+            bindinput="onCostChange"
+            placeholder="单张门票价格"
+          />
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">使用年卡张数</text>
+          <view class="stepper flex-row">
+            <view class="stepper-btn" bindtap="onMinusPeople">-</view>
+            <text class="stepper-val">{{checkinForm.peopleCount}} 张</text>
+            <view class="stepper-btn" bindtap="onPlusPeople">+</view>
+          </view>
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">游玩心得备注 (可选)</text>
+          <input
+            class="form-input"
+            value="{{checkinForm.remark}}"
+            bindinput="onRemarkChange"
+            placeholder="例如：风景很美，带家人一起去玩"
+          />
+        </view>
+      </scroll-view>
+
+      <!-- 提交按钮 -->
+      <view class="modal-actions flex-row">
+        <button class="btn btn-outline flex-1" bindtap="closeCheckinModal">取消</button>
+        <button class="btn btn-primary flex-1" style="margin-left: 20rpx;" bindtap="submitCheckin">确认记录</button>
+      </view>
+    </view>
+  </view>
+
+</view>

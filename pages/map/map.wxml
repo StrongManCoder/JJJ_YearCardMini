@@ -1,0 +1,126 @@
+<!-- pages/map/map.wxml - 地图寻景 -->
+<view class="map-container">
+
+  <!-- 1. 顶部悬浮控制栏 -->
+  <view class="map-floating-header">
+    <!-- 状态筛选药丸 -->
+    <scroll-view class="map-chip-scroll" scroll-x enable-flex>
+      <view 
+        class="map-chip {{filterType === 'all' ? 'active' : ''}}" 
+        bindtap="setFilter" 
+        data-type="all">
+        全部 ({{filteredMarkers.length}})
+      </view>
+      <view 
+        class="map-chip {{filterType === 'vip' ? 'active' : ''}}" 
+        bindtap="setFilter" 
+        data-type="vip">
+        ✨ 臻选专属
+      </view>
+      <view 
+        class="map-chip {{filterType === 'available' ? 'active' : ''}}" 
+        bindtap="setFilter" 
+        data-type="available">
+        🟢 当前可用
+      </view>
+      <view 
+        class="map-chip {{filterType === 'unvisited' ? 'active' : ''}}" 
+        bindtap="setFilter" 
+        data-type="unvisited">
+        🌱 待打卡
+      </view>
+      <view 
+        class="map-chip {{filterType === '5A' ? 'active' : ''}}" 
+        bindtap="setFilter" 
+        data-type="5A">
+        ⭐ 5A/4A景区
+      </view>
+    </scroll-view>
+
+    <!-- 城市快捷跳转 -->
+    <view class="city-switch-row flex-between">
+      <view class="city-group flex-row">
+        <text class="city-btn {{selectedCity === 'beijing' ? 'active' : ''}}" bindtap="panToCity" data-city="beijing">北京</text>
+        <text class="city-btn {{selectedCity === 'tianjin' ? 'active' : ''}}" bindtap="panToCity" data-city="tianjin">天津</text>
+        <text class="city-btn {{selectedCity === 'hebei' ? 'active' : ''}}" bindtap="panToCity" data-city="hebei">河北</text>
+      </view>
+
+      <view class="marker-count-pill">
+        <text>地图已显示 {{filteredMarkers.length}} 处景点</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. 原生 Map 组件 -->
+  <map 
+    id="scenicMap"
+    class="scenic-map"
+    latitude="{{centerLat}}"
+    longitude="{{centerLng}}"
+    scale="{{scale}}"
+    markers="{{filteredMarkers}}"
+    show-location="{{true}}"
+    bindmarkertap="onMarkerTap"
+    bindcallouttap="onCalloutTap"
+    bindregionchange="onRegionChange"
+  >
+    <!-- 地图右下角浮动工具按钮 -->
+    <cover-view class="map-tools">
+      <cover-view class="tool-circle-btn" bindtap="locateToUser">
+        <cover-view class="tool-icon">🎯</cover-view>
+      </cover-view>
+    </cover-view>
+  </map>
+
+  <!-- 3. 底部悬浮选中的景区卡片 -->
+  <view class="bottom-spot-sheet" wx:if="{{selectedSpot}}">
+    <view class="sheet-head flex-between">
+      <view class="sheet-title-box flex-row">
+        <text class="sheet-title">{{selectedSpot.name}}</text>
+        <view class="badge badge-gold" wx:if="{{selectedSpot.level}}">{{selectedSpot.level}}</view>
+        <view class="sheet-new-tag" wx:if="{{selectedSpot.is_new}}">新增</view>
+      </view>
+      <text class="sheet-close" bindtap="closeSpotSheet">✕</text>
+    </view>
+
+    <!-- 状态与距离 -->
+    <view class="sheet-meta-row flex-between">
+      <view class="badge {{selectedSpot.availability.badgeClass}}">
+        {{selectedSpot.availability.statusText}}
+      </view>
+      <text class="sheet-distance" wx:if="{{selectedSpot.distanceFormatted}}">
+        距您约 {{selectedSpot.distanceFormatted}}
+      </text>
+    </view>
+
+    <!-- 可用时间段与地址 -->
+    <view class="sheet-info-item">
+      <text class="sheet-info-label">📅 可用时段：</text>
+      <text class="sheet-info-val">{{selectedSpot.timeSummary}}</text>
+    </view>
+
+    <view class="sheet-info-item">
+      <text class="sheet-info-label">📍 景点地址：</text>
+      <text class="sheet-info-val">{{selectedSpot.address}}</text>
+    </view>
+
+    <!-- 次数与核销状态 -->
+    <view class="sheet-quota-box flex-between">
+      <text class="sheet-price">门票原价: ¥{{selectedSpot.price}} ({{selectedSpot.quota_desc}})</text>
+      <text class="sheet-usage {{selectedSpot.usage.isExhausted ? 'text-exhausted' : 'text-active'}}">
+        {{selectedSpot.usage.statusLabel}}
+      </text>
+    </view>
+
+    <!-- 操作按钮组 -->
+    <view class="sheet-actions flex-row">
+      <button class="btn btn-outline flex-1 sheet-nav-btn" bindtap="onSheetNav">
+        🧭 调起微信导航
+      </button>
+      <button class="btn btn-primary flex-1 sheet-detail-btn" bindtap="onSheetDetail">
+        详情与打卡 ➔
+      </button>
+    </view>
+  </view>
+
+</view>

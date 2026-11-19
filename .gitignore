@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# 微信开发者工具 - 个人本地配置（每人不同，不入库）
+project.private.config.json
+
+# AI 助手工作日志（本地开发过程记录）
+.workbuddy/
+
+# 依赖与构建产物（本项目无 npm，防患于未然）
+node_modules/
+miniprogram_npm/
+
+# 日志与临时文件
+*.log
+*.tmp

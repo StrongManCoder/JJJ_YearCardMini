@@ -1,0 +1,97 @@
+/* custom-tab-bar/index.wxss */
+
+.tab-bar-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  background: #FFFFFF;
+  box-shadow: 0 -8rpx 32rpx rgba(15, 23, 42, 0.08);
+}
+
+/* 顶部明显的界限分割线 */
+.tab-bar-border {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2rpx;
+  background: linear-gradient(90deg, rgba(226, 232, 240, 0.4) 0%, rgba(31, 72, 126, 0.3) 50%, rgba(226, 232, 240, 0.4) 100%);
+}
+
+.tab-bar-content {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-around;
+  height: 110rpx;
+  padding: 0 10rpx;
+}
+
+/* 单个导航按钮项 */
+.tab-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.tab-item-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6rpx 20rpx;
+  border-radius: 20rpx;
+  transition: all 0.2s ease;
+}
+
+/* 选中项高亮胶囊与界限区分 */
+.tab-item-inner.inner-active {
+  background-color: #EEF3FA;
+  border: 1rpx solid rgba(31, 72, 126, 0.15);
+}
+
+/* 图标容器 */
+.tab-icon-wrapper {
+  position: relative;
+  width: 50rpx;
+  height: 50rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tab-icon {
+  width: 48rpx;
+  height: 48rpx;
+}
+
+/* 文本 */
+.tab-text {
+  font-size: 20rpx;
+  color: #64748B;
+  margin-top: 4rpx;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.tab-text.text-active {
+  color: #1F487E;
+  font-weight: 700;
+}
+
+/* 四个按钮之间的细微分界线 */
+.tab-divider {
+  width: 1.5rpx;
+  height: 38rpx;
+  background-color: rgba(226, 232, 240, 0.8);
+}
+
+/* 底部全面屏安全区域高度 */
+.tab-safe-area {
+  height: env(safe-area-inset-bottom);
+  background-color: #FFFFFF;
+}

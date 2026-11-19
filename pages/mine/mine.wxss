@@ -1,0 +1,205 @@
+/* pages/mine/mine.wxss */
+
+.mine-container {
+  padding: 24rpx 24rpx calc(140rpx + env(safe-area-inset-bottom)) 24rpx;
+  background-color: #F6F8FB;
+  min-height: 100vh;
+}
+
+/* 拟真年卡卡片 */
+.tour-card-banner {
+  margin-bottom: 24rpx;
+}
+
+.card-inner {
+  background: linear-gradient(135deg, #1E3A8A 0%, #1F487E 50%, #0F172A 100%);
+  border-radius: 28rpx;
+  padding: 36rpx 32rpx;
+  color: #FFFFFF;
+  box-shadow: 0 16rpx 32rpx rgba(30, 58, 138, 0.25);
+  border: 1rpx solid rgba(255, 255, 255, 0.15);
+  position: relative;
+  overflow: hidden;
+}
+
+.card-inner::after {
+  content: '2027';
+  position: absolute;
+  right: -20rpx;
+  bottom: -30rpx;
+  font-size: 160rpx;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.05);
+  line-height: 1;
+}
+
+.card-top {
+  margin-bottom: 30rpx;
+}
+
+.card-issuer {
+  font-size: 32rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+}
+
+.vip-seal {
+  background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+  color: #FFFFFF;
+  font-size: 22rpx;
+  font-weight: 700;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  box-shadow: 0 4rpx 10rpx rgba(217, 119, 6, 0.3);
+}
+
+.card-center {
+  margin-bottom: 36rpx;
+}
+
+.card-slogan {
+  font-size: 26rpx;
+  color: #E2E8F0;
+  letter-spacing: 1rpx;
+}
+
+.card-bottom {
+  border-top: 1rpx solid rgba(255, 255, 255, 0.15);
+  padding-top: 20rpx;
+}
+
+.card-validity {
+  font-size: 22rpx;
+  color: #94A3B8;
+}
+
+.card-tag {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-size: 20rpx;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  color: #CBD5E1;
+}
+
+/* 列表与标题 */
+.card-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #0F172A;
+  margin-bottom: 20rpx;
+  display: block;
+}
+
+.menu-list {
+  background: #FFFFFF;
+}
+
+.menu-item {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #F1F5F9;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.menu-icon {
+  font-size: 38rpx;
+  margin-right: 20rpx;
+}
+
+.menu-texts {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1E293B;
+  margin-bottom: 4rpx;
+}
+
+.menu-desc {
+  font-size: 22rpx;
+  color: #94A3B8;
+}
+
+.menu-arrow {
+  font-size: 24rpx;
+  color: #CBD5E1;
+}
+
+.text-danger {
+  color: #EF4444;
+}
+
+/* FAQ */
+.rule-box {
+  background: #F8FAFC;
+  border-radius: 16rpx;
+  padding: 20rpx;
+}
+
+.faq-item {
+  margin-bottom: 20rpx;
+}
+
+.faq-item:last-child {
+  margin-bottom: 0;
+}
+
+.faq-q {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #1E293B;
+  display: block;
+  margin-bottom: 6rpx;
+}
+
+.faq-a {
+  font-size: 24rpx;
+  color: #475569;
+  line-height: 1.5;
+  display: block;
+}
+
+/* 数据来源 */
+.source-content {
+  background: #F8FAFC;
+  padding: 20rpx;
+  border-radius: 14rpx;
+}
+
+.source-text {
+  font-size: 24rpx;
+  color: #475569;
+  line-height: 1.5;
+  display: block;
+}
+
+.source-url {
+  font-size: 24rpx;
+  color: #1F487E;
+  font-weight: 600;
+  word-break: break-all;
+  margin: 8rpx 0;
+  display: block;
+}
+
+.copy-hint {
+  font-size: 22rpx;
+  color: #94A3B8;
+  display: block;
+}
+
+.footer-version {
+  text-align: center;
+  padding: 40rpx 0 20rpx;
+  font-size: 22rpx;
+  color: #94A3B8;
+}

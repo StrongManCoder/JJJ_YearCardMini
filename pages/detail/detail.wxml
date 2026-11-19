@@ -1,0 +1,303 @@
+<!-- pages/detail/detail.wxml - 景区详情 -->
+<view class="detail-container">
+
+  <!-- 1. 景区封面图或头部大图 -->
+  <view class="cover-banner">
+    <image 
+      class="cover-image" 
+      src="{{spot.images && spot.images.length > 0 ? spot.images[0] : '/images/default_cover.png'}}" 
+      mode="aspectFill"
+    />
+    <view class="cover-gradient"></view>
+    <view class="cover-content">
+      <view class="title-row flex-row">
+        <text class="spot-title">{{spot.name}}</text>
+        <view class="badge badge-gold" wx:if="{{spot.level}}">{{spot.level}}</view>
+        <view class="new-tag" wx:if="{{spot.is_new}}">新增</view>
+        <view class="vip-tag-header" wx:if="{{spot.is_vip_exclusive}}">✨ 臻选专属</view>
+        <view class="featured-tag-header" wx:if="{{spot.is_featured}}">🌟 官方精选</view>
+      </view>
+      <text class="category-name">{{spot.province}} · {{spot.district || spot.city}} · {{spot.category}}</text>
+    </view>
+  </view>
+
+  <view class="content-body">
+
+    <!-- 2. 核心可用性状态横幅 (诉求 1) -->
+    <view class="status-banner {{spot.availability.badgeClass}} flex-between">
+      <view class="status-left flex-row">
+        <text class="status-icon">{{spot.availability.status === 'available' ? '✅' : (spot.availability.status === 'need_booking' ? '📝' : '⏳')}}</text>
+        <view class="status-texts">
+          <text class="status-main">{{spot.availability.statusText}}</text>
+          <text class="status-sub">{{spot.availability.detailTip}}</text>
+        </view>
+      </view>
+      <view class="status-date-tag">
+        <text>{{spot.availability.todayStr}}</text>
+      </view>
+    </view>
+
+    <!-- 3. 核心：次数管理与核销状态面板 (诉求 3 & 4) -->
+    <view class="card usage-card">
+      <view class="card-head-title flex-between">
+        <text class="section-title">🎫 年卡核销额度与去过次数</text>
+        <view class="quota-pill {{spot.usage.isExhausted ? 'pill-gray' : 'pill-green'}}">{{spot.usage.statusLabel}}</view>
+      </view>
+
+      <view class="usage-dashboard flex-between">
+        <view class="dash-box">
+          <text class="dash-label">门票原价</text>
+          <text class="dash-val text-gold">¥{{spot.price}}</text>
+        </view>
+        <view class="dash-divider"></view>
+        <view class="dash-box">
+          <text class="dash-label">年卡额度</text>
+          <text class="dash-val">{{spot.quota_desc}}</text>
+        </view>
+        <view class="dash-divider"></view>
+        <view class="dash-box">
+          <text class="dash-label">已去过次数</text>
+          <text class="dash-val {{spot.usage.usedCount > 0 ? 'text-primary' : ''}}">{{spot.usage.usedCount}} 次</text>
+        </view>
+      </view>
+
+      <!-- 进度条 -->
+      <view class="progress-wrap" wx:if="{{!spot.usage.isUnlimited}}">
+        <view class="progress-bar">
+          <view 
+            class="progress-fill {{spot.usage.isExhausted ? 'exhausted' : ''}}" 
+            style="width: {{spot.usage.progressPercent}}%;">
+          </view>
+        </view>
+        <view class="progress-sub-text flex-between">
+          <text>打卡进度：{{spot.usage.usedCount}} / {{spot.usage.quotaCount}}</text>
+          <text wx:if="{{spot.usage.isExhausted}}" class="text-danger">⚠️ 该景点年卡免票次数已用完</text>
+          <text wx:else class="text-success">还有 {{spot.usage.quotaCount - spot.usage.usedCount}} 次免票机会</text>
+        </view>
+      </view>
+
+      <!-- 该景点历史打卡记录时间线 -->
+      <view class="checkin-history" wx:if="{{spotLogs.length > 0}}">
+        <text class="history-title">🗓️ 本景点打卡游玩历史：</text>
+        <block wx:for="{{spotLogs}}" wx:key="id">
+          <view class="history-item flex-between">
+            <view class="history-left">
+              <text class="history-date">{{item.date}}</text>
+              <text class="history-remark" wx:if="{{item.remark}}">"{{item.remark}}"</text>
+              <text class="history-save">已省 ¥{{item.costSaved}} ({{item.peopleCount}}张)</text>
+            </view>
+            <view class="history-del-btn" bindtap="deleteLog" data-id="{{item.id}}">
+              <text>撤销</text>
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 包含可选体验项目 (如798 VR 13部影片多选1、石景山3选1等) -->
+    <view class="card sub-projects-card" wx:if="{{spot.sub_projects && spot.sub_projects.length > 0}}">
+      <view class="card-head-title flex-between">
+        <text class="section-title">🎭 可选项目清单 ({{spot.sub_projects.length}}项可选)</text>
+        <text class="section-tip">{{spot.quota_desc}}</text>
+      </view>
+      <view class="sub-projects-grid">
+        <block wx:for="{{spot.sub_projects}}" wx:key="*this">
+          <view class="sub-project-item flex-row">
+            <text class="sub-dot">✦</text>
+            <text class="sub-name">{{item}}</text>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 4. 核心：精确可用时间段分解 (诉求 1) -->
+    <view class="card">
+      <view class="card-head-title flex-between">
+        <text class="section-title">📅 可用时间段精确明细</text>
+        <text class="section-tip">2027臻选版官方目录规定</text>
+      </view>
+
+      <view class="date-ranges-list">
+        <block wx:for="{{spot.date_ranges}}" wx:key="start">
+          <view class="date-range-card flex-between">
+            <view class="range-left">
+              <view class="range-tag-row flex-row">
+                <view class="range-badge {{item.label === '提前接待' ? 'badge-orange' : 'badge-blue'}}">{{item.label}}</view>
+                <text class="range-title">{{item.start}} 至 {{item.end}}</text>
+              </view>
+              <text class="range-tip" wx:if="{{item.label === '提前接待'}}">无需等到2027年，当前即可持卡入园！</text>
+            </view>
+          </view>
+        </block>
+        <view class="date-range-card" wx:if="{{!spot.date_ranges || spot.date_ranges.length === 0}}">
+          <text class="range-title">2027年度全周期可用 (2027.01.01 - 2027.12.31)</text>
+        </view>
+      </view>
+
+      <!-- 规则细则拆解 -->
+      <view class="rule-details-box">
+        <view class="rule-line flex-row">
+          <text class="rule-icon">🕒</text>
+          <text class="rule-label">开放时间：</text>
+          <text class="rule-val">{{spot.open_time || '接待日期以景区目录为准，每日开园时间以景区公示为准'}}</text>
+        </view>
+
+        <view class="rule-line flex-row">
+          <text class="rule-icon">📋</text>
+          <text class="rule-label">预约要求：</text>
+          <text class="rule-val {{spot.booking_required ? 'text-danger font-bold' : ''}}">{{spot.booking_notice || (spot.booking_required ? '需提前预约' : '无需预约，持有效年卡直接核销')}}</text>
+        </view>
+
+        <view class="rule-line flex-row">
+          <text class="rule-icon">🚫</text>
+          <text class="rule-label">节假日限制：</text>
+          <text class="rule-val {{spot.holiday_disabled ? 'text-danger font-bold' : ''}}">{{spot.holiday_disabled ? '法定节假日及连休期间持卡不可使用' : '全年法定节假日及周末通用'}}</text>
+        </view>
+
+        <view class="rule-line flex-row">
+          <text class="rule-icon">⚠️</text>
+          <text class="rule-label">特别说明：</text>
+          <text class="rule-val">{{spot.special_notice || '仅限首道门票，不含园区内二次自费及缆车等消费项目'}}</text>
+        </view>
+
+        <!-- 原始完整规则文本 -->
+        <view class="raw-rules-box" wx:if="{{spot.rules}}">
+          <text class="raw-title">官方使用规则原文：</text>
+          <text class="raw-content">{{spot.rules}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 5. 核心：景点位置与导航 (诉求 2) -->
+    <view class="card">
+      <view class="card-head-title flex-between">
+        <text class="section-title">📍 景点位置与出行指引</text>
+        <view class="distance-pill" wx:if="{{distanceFormatted}}">距您 {{distanceFormatted}}</view>
+      </view>
+
+      <!-- 地址卡片 -->
+      <view class="address-box flex-between" bindtap="copyAddress">
+        <view class="address-left flex-row">
+          <text class="addr-icon">🏢</text>
+          <view class="addr-texts">
+            <text class="addr-detail">{{spot.address}}</text>
+            <text class="addr-copy-hint">点击可复制完整地址</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 电话 -->
+      <view class="tel-box flex-between" wx:if="{{spot.tel}}" bindtap="makePhoneCall">
+        <view class="tel-left flex-row">
+          <text class="tel-icon">📞</text>
+          <view class="tel-texts">
+            <text class="tel-number">{{spot.tel}}</text>
+            <text class="tel-hint">官方景区咨询电话</text>
+          </view>
+        </view>
+        <view class="call-btn">拨打</view>
+      </view>
+
+      <!-- 嵌入式导航按钮 -->
+      <button class="btn btn-primary full-nav-btn" bindtap="openNavigation">
+        🧭 调起微信内置地图并导航 ({{spot.province}} · {{spot.district || spot.city}})
+      </button>
+    </view>
+
+    <!-- 6. 景点介绍 -->
+    <view class="card" wx:if="{{spot.intro}}">
+      <text class="section-title">🏞️ 景区风貌与简介</text>
+      <text class="spot-intro-text">{{spot.intro}}</text>
+    </view>
+
+  </view>
+
+  <!-- 7. 底部固定悬浮操作工具栏 -->
+  <view class="bottom-action-bar flex-between">
+    <view class="action-icon-group flex-row">
+      <view class="action-item" bindtap="toggleFav">
+        <text class="action-emoji">{{isFav ? '⭐' : '☆'}}</text>
+        <text class="action-txt">{{isFav ? '已收藏' : '收藏'}}</text>
+      </view>
+      <view class="action-item" bindtap="makePhoneCall" wx:if="{{spot.tel}}">
+        <text class="action-emoji">📞</text>
+        <text class="action-txt">电话</text>
+      </view>
+      <view class="action-item" bindtap="openNavigation">
+        <text class="action-emoji">🧭</text>
+        <text class="action-txt">导航</text>
+      </view>
+    </view>
+
+    <view class="main-action-box flex-1">
+      <button 
+        class="btn btn-checkin-main" 
+        bindtap="openCheckinModal">
+        {{spot.usage.usedCount > 0 ? '📝 再次打卡/记录' : '➕ 记录打卡已去过'}}
+      </button>
+    </view>
+  </view>
+
+  <!-- 8. 打卡弹窗 -->
+  <view class="modal-mask" wx:if="{{showModal}}" bindtap="closeModal">
+    <view class="modal-content" catchtap="stopBubble">
+      <view class="modal-title-row flex-between">
+        <text class="modal-title">🎉 记录游玩打卡</text>
+        <text class="close-x" bindtap="closeModal">✕</text>
+      </view>
+
+      <!-- 表单主体可滚动（样式全局共享自 app.wxss） -->
+      <scroll-view scroll-y class="modal-scroll-area">
+        <view class="modal-spot-info">
+          <text class="modal-spot-name">{{spot.name}}</text>
+          <text class="modal-spot-quota">额度：{{spot.quota_desc}} (门票原价 ¥{{spot.price}})</text>
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">游玩日期</text>
+          <picker mode="date" value="{{checkinForm.date}}" bindchange="onDateChange">
+            <view class="picker-val flex-between">
+              <text>{{checkinForm.date}}</text>
+              <text class="picker-arrow">📅 更改</text>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">单卡节约门票 (元)</text>
+          <input
+            class="form-input"
+            type="digit"
+            value="{{checkinForm.costSaved}}"
+            bindinput="onCostChange"
+          />
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">使用年卡张数</text>
+          <view class="stepper flex-row">
+            <view class="stepper-btn" bindtap="onMinusPeople">-</view>
+            <text class="stepper-val">{{checkinForm.peopleCount}} 张</text>
+            <view class="stepper-btn" bindtap="onPlusPeople">+</view>
+          </view>
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">游玩心得 / 路线评价 (选填)</text>
+          <input
+            class="form-input"
+            value="{{checkinForm.remark}}"
+            bindinput="onRemarkChange"
+            placeholder="记录一下今天的好心情与建议"
+          />
+        </view>
+      </scroll-view>
+
+      <view class="modal-actions flex-row">
+        <button class="btn btn-outline flex-1" bindtap="closeModal">取消</button>
+        <button class="btn btn-primary flex-1" style="margin-left: 20rpx;" bindtap="submitCheckin">保存打卡</button>
+      </view>
+    </view>
+  </view>
+
+</view>

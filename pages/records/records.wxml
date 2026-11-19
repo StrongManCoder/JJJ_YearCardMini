@@ -1,0 +1,213 @@
+<!-- pages/records/records.wxml - 我的足迹与回本战报 -->
+<view class="records-container">
+
+  <!-- 1. 年卡回本神器总览大看板 -->
+  <view class="roi-dashboard-card">
+    <view class="roi-top-row flex-between">
+      <view class="roi-badge">💰 回本神器</view>
+      <view class="set-cost-btn flex-row" bindtap="openEditCostModal">
+        <text class="set-cost-text">年卡成本: ¥{{cardSettings.cardPrice}}</text>
+        <text class="set-cost-icon">✎</text>
+      </view>
+    </view>
+    <view class="card-name-row">
+      <text class="card-name-text">{{cardSettings.cardName}}</text>
+    </view>
+
+    <!-- 核心总金额显示 -->
+    <view class="saved-amount-box">
+      <text class="amount-prefix">累计已省门票</text>
+      <view class="amount-num-row flex-row">
+        <text class="currency">¥</text>
+        <text class="main-amount">{{stats.totalSaved}}</text>
+        <text class="yuan-unit">元</text>
+      </view>
+    </view>
+
+    <!-- 回本进度与回报率 -->
+    <view class="roi-progress-section">
+      <view class="roi-meta-row flex-between">
+        <text class="roi-ratio-text">
+          年卡回本率：<text class="ratio-val {{stats.isBreakEven ? 'text-gold-bright' : ''}}">{{stats.returnRate}}%</text>
+        </text>
+        <view class="roi-tag {{stats.isBreakEven ? 'tag-profit' : 'tag-pending'}}">
+          {{stats.isBreakEven ? '已回本且净赚 ¥' + stats.surplus : '还差 ¥' + (cardSettings.cardPrice - stats.totalSaved) + ' 回本'}}
+        </view>
+      </view>
+
+      <view class="roi-progress-bar">
+        <view 
+          class="roi-progress-fill {{stats.isBreakEven ? 'fill-profit' : ''}}" 
+          style="width: {{stats.returnRate > 100 ? 100 : stats.returnRate}}%;">
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部四个统计格 -->
+    <view class="roi-grid flex-between">
+      <view class="grid-box">
+        <text class="grid-num">{{stats.visitedSpotsCount}}</text>
+        <text class="grid-label">已打卡景区</text>
+      </view>
+      <view class="grid-divider"></view>
+      <view class="grid-box">
+        <text class="grid-num">{{stats.totalCheckinTimes}}</text>
+        <text class="grid-label">累计游玩次数</text>
+      </view>
+      <view class="grid-divider"></view>
+      <view class="grid-box">
+        <text class="grid-num text-exhausted">{{stats.exhaustedCount}}</text>
+        <text class="grid-label">已用完次数</text>
+      </view>
+      <view class="grid-divider"></view>
+      <view class="grid-box">
+        <text class="grid-num text-success">{{stats.remainingCount}}</text>
+        <text class="grid-label">待玩未用完</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. 分类切换 Tab -->
+  <view class="record-tabs flex-row">
+    <view 
+      class="tab-btn {{activeTab === 'timeline' ? 'active' : ''}}" 
+      bindtap="switchTab" 
+      data-tab="timeline">
+      🗓️ 打卡时间线 ({{logs.length}})
+    </view>
+    <view 
+      class="tab-btn {{activeTab === 'visited' ? 'active' : ''}}" 
+      bindtap="switchTab" 
+      data-tab="visited">
+      🚩 已去过景区 ({{visitedSpots.length}})
+    </view>
+    <view 
+      class="tab-btn {{activeTab === 'favorites' ? 'active' : ''}}" 
+      bindtap="switchTab" 
+      data-tab="favorites">
+      ⭐ 心愿单 ({{favoritesList.length}})
+    </view>
+  </view>
+
+  <!-- 3. 内容区：打卡时间线视图 -->
+  <view class="tab-content" wx:if="{{activeTab === 'timeline'}}">
+    <block wx:for="{{logs}}" wx:key="id">
+      <view class="timeline-card flex-between">
+        <view class="timeline-left">
+          <view class="timeline-date-row flex-row">
+            <text class="timeline-icon">🚩</text>
+            <text class="timeline-date">{{item.date}}</text>
+            <text class="timeline-district">{{item.district}}</text>
+          </view>
+          <text class="timeline-name" bindtap="goToDetail" data-id="{{item.scenicId}}">{{item.scenicName}}</text>
+          <text class="timeline-remark" wx:if="{{item.remark}}">"{{item.remark}}"</text>
+          <view class="timeline-meta flex-row">
+            <view class="saved-tag">节省门票 ¥{{item.costSaved}}</view>
+            <view class="card-count-tag" wx:if="{{item.peopleCount > 1}}">{{item.peopleCount}}张卡</view>
+          </view>
+        </view>
+
+        <view class="timeline-actions">
+          <text class="del-btn" bindtap="deleteCheckin" data-id="{{item.id}}">撤销</text>
+        </view>
+      </view>
+    </block>
+
+    <view class="empty-box" wx:if="{{logs.length === 0}}">
+      <view class="empty-icon">🏖️</view>
+      <text class="empty-text">您还没有任何游玩打卡记录</text>
+      <button class="btn btn-primary btn-sm" style="margin-top: 24rpx;" bindtap="goToHome">
+        去景区大厅逛逛 ➔
+      </button>
+    </view>
+  </view>
+
+  <!-- 4. 内容区：已去过景区清单视图 (核心诉求：是否用完次数展示) -->
+  <view class="tab-content" wx:if="{{activeTab === 'visited'}}">
+    <block wx:for="{{visitedSpots}}" wx:key="id">
+      <view class="visited-spot-card" bindtap="goToDetail" data-id="{{item.id}}">
+        <view class="v-card-head flex-between">
+          <view class="flex-row">
+            <text class="v-title">{{item.name}}</text>
+            <view class="badge badge-gold" wx:if="{{item.level}}">{{item.level}}</view>
+          </view>
+          <view class="badge {{item.usage.isExhausted ? 'badge-disabled' : 'badge-success'}}">
+            {{item.usage.statusLabel}}
+          </view>
+        </view>
+
+        <view class="v-card-meta flex-between">
+          <text class="v-quota">门票 ¥{{item.price}} · {{item.quota_desc}}</text>
+          <text class="v-times">已去打卡 {{item.usage.usedCount}} 次</text>
+        </view>
+
+        <!-- 进度条 -->
+        <view class="progress-bar" wx:if="{{!item.usage.isUnlimited}}">
+          <view 
+            class="progress-fill {{item.usage.isExhausted ? 'exhausted' : ''}}" 
+            style="width: {{item.usage.progressPercent}}%;">
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <view class="empty-box" wx:if="{{visitedSpots.length === 0}}">
+      <view class="empty-icon">📭</view>
+      <text class="empty-text">暂无已打卡景区</text>
+    </view>
+  </view>
+
+  <!-- 5. 内容区：心愿单视图 -->
+  <view class="tab-content" wx:if="{{activeTab === 'favorites'}}">
+    <block wx:for="{{favoritesList}}" wx:key="id">
+      <view class="visited-spot-card" bindtap="goToDetail" data-id="{{item.id}}">
+        <view class="v-card-head flex-between">
+          <view class="flex-row">
+            <text class="v-title">{{item.name}}</text>
+            <view class="badge badge-gold" wx:if="{{item.level}}">{{item.level}}</view>
+          </view>
+          <view class="badge {{item.availability.badgeClass}}">
+            {{item.availability.statusText}}
+          </view>
+        </view>
+        <view class="v-card-meta flex-between">
+          <text class="v-quota">📍 {{item.province}} · {{item.district}} | 门票 ¥{{item.price}}</text>
+          <text class="v-times">{{item.usage.statusLabel}}</text>
+        </view>
+      </view>
+    </block>
+
+    <view class="empty-box" wx:if="{{favoritesList.length === 0}}">
+      <view class="empty-icon">⭐</view>
+      <text class="empty-text">心愿单空空如也，在景区详情页点击“收藏”即可加入</text>
+    </view>
+  </view>
+
+  <!-- 6. 修改年卡成本弹窗 -->
+  <view class="modal-mask" wx:if="{{showCostModal}}" bindtap="closeCostModal">
+    <view class="modal-content" catchtap="stopBubble">
+      <view class="modal-title-row flex-between">
+        <text class="modal-title">⚙️ 修改年卡购卡本金</text>
+        <text class="close-x" bindtap="closeCostModal">✕</text>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">您购买该年卡的花费 (元)</text>
+        <input 
+          class="form-input" 
+          type="digit" 
+          value="{{tempCost}}" 
+          bindinput="onTempCostInput" 
+          placeholder="例如：198、200"
+        />
+        <text class="cost-hint">系统将基于此金额精确计算您的出游回本率</text>
+      </view>
+
+      <view class="modal-actions flex-row">
+        <button class="btn btn-outline flex-1" bindtap="closeCostModal">取消</button>
+        <button class="btn btn-primary flex-1" style="margin-left: 20rpx;" bindtap="saveCost">保存</button>
+      </view>
+    </view>
+  </view>
+
+</view>

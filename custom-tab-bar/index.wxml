@@ -1,0 +1,40 @@
+<!-- custom-tab-bar/index.wxml - 自定义高端磨砂分界导航栏 -->
+<!-- pages: hidden 由页面控制（如打卡弹窗打开时隐藏，避免 iOS 原生 picker 被遮挡） -->
+<cover-view class="tab-bar-container" hidden="{{hidden}}">
+  <!-- 顶部精美分界线与环境光 -->
+  <cover-view class="tab-bar-border"></cover-view>
+
+  <cover-view class="tab-bar-content">
+    <block wx:for="{{list}}" wx:key="pagePath">
+      <!-- 导航按钮项 -->
+      <cover-view 
+        class="tab-item {{selected === index ? 'active' : ''}}" 
+        data-path="{{item.pagePath}}" 
+        data-index="{{index}}" 
+        bindtap="switchTab"
+      >
+        <!-- 胶囊外框包裹 -->
+        <cover-view class="tab-item-inner {{selected === index ? 'inner-active' : ''}}">
+          <!-- 图标容器 -->
+          <cover-view class="tab-icon-wrapper">
+            <cover-image
+              class="tab-icon"
+              src="{{selected === index ? item.selectedIconPath : item.iconPath}}"
+            ></cover-image>
+          </cover-view>
+
+          <!-- 导航文本 -->
+          <cover-view class="tab-text {{selected === index ? 'text-active' : ''}}">
+            {{item.text}}
+          </cover-view>
+        </cover-view>
+      </cover-view>
+
+      <!-- 按钮之间的垂直界限细微分割线 (最后一个除外) -->
+      <cover-view class="tab-divider" wx:if="{{index < list.length - 1}}"></cover-view>
+    </block>
+  </cover-view>
+
+  <!-- 底部全面屏安全区域 -->
+  <cover-view class="tab-safe-area"></cover-view>
+</cover-view>

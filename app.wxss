@@ -1,0 +1,336 @@
+/**
+ * app.wxss - 全局设计规范与通用样式
+ */
+
+page {
+  --primary-color: #1F487E;
+  --primary-light: #EEF3FA;
+  --accent-gold: #D97706;
+  --accent-gold-light: #FEF3C7;
+  --success-color: #10B981;
+  --success-light: #D1FAE5;
+  --warning-color: #F59E0B;
+  --warning-light: #FEF3C7;
+  --danger-color: #EF4444;
+  --danger-light: #FEE2E2;
+  --bg-page: #F6F8FB;
+  --bg-card: #FFFFFF;
+  --text-main: #1E293B;
+  --text-sub: #64748B;
+  --text-muted: #94A3B8;
+  --border-color: #E2E8F0;
+
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+}
+
+view, text, image, input, textarea, scroll-view {
+  box-sizing: border-box;
+}
+
+/* 布局与容器 */
+.container {
+  padding: 24rpx;
+}
+
+.flex-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.flex-between {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+/* 卡片容器 */
+.card {
+  background-color: var(--bg-card);
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(30, 41, 59, 0.04);
+  border: 1rpx solid rgba(226, 232, 240, 0.7);
+}
+
+/* 徽章 Badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rpx 16rpx;
+  border-radius: 30rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.badge-success {
+  background-color: var(--success-light);
+  color: #065F46;
+}
+
+.badge-primary {
+  background-color: var(--primary-light);
+  color: #1E3A8A;
+}
+
+.badge-warning {
+  background-color: var(--warning-light);
+  color: #92400E;
+}
+
+.badge-danger {
+  background-color: var(--danger-light);
+  color: #991B1B;
+}
+
+.badge-disabled {
+  background-color: #F1F5F9;
+  color: #94A3B8;
+}
+
+.badge-gold {
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+  color: #B45309;
+  border: 1rpx solid #FDE68A;
+}
+
+/* 按钮规范 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16rpx 32rpx;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #1F487E 0%, #2A5D9E 100%);
+  color: #FFFFFF;
+  box-shadow: 0 4rpx 12rpx rgba(31, 72, 126, 0.25);
+}
+
+.btn-primary:active {
+  opacity: 0.9;
+  transform: scale(0.98);
+}
+
+.btn-outline {
+  background-color: #FFFFFF;
+  border: 1.5rpx solid var(--border-color);
+  color: var(--text-main);
+}
+
+.btn-sm {
+  padding: 10rpx 22rpx;
+  font-size: 24rpx;
+  border-radius: 30rpx;
+}
+
+/* 进度条 */
+.progress-bar {
+  height: 12rpx;
+  background-color: #E2E8F0;
+  border-radius: 6rpx;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 6rpx;
+  background: linear-gradient(90deg, #10B981, #059669);
+  transition: width 0.3s ease;
+}
+
+.progress-fill.exhausted {
+  background: #CBD5E1;
+}
+
+/* 模态弹窗 */
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(15, 23, 42, 0.6);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx;
+}
+
+.modal-content {
+  background-color: #FFFFFF;
+  border-radius: 28rpx;
+  width: 100%;
+  max-width: 640rpx;
+  padding: 36rpx;
+  box-shadow: 0 20rpx 40rpx rgba(0, 0, 0, 0.15);
+  /* 内容超高时整体限高，内部滚动区接管滚动，标题与按钮固定 */
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* 弹窗内部可滚动区（小屏 / 键盘弹起时表单可滑动） */
+.modal-scroll-area {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ===== 弹窗表单通用样式（全局共享：index/detail/records 弹窗统一口径） ===== */
+.modal-title-row {
+  margin-bottom: 24rpx;
+  flex-shrink: 0;
+}
+
+.modal-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.close-x {
+  font-size: 34rpx;
+  color: #94A3B8;
+  padding: 4rpx 12rpx;
+}
+
+.modal-spot-info {
+  background: #F8FAFC;
+  padding: 16rpx 20rpx;
+  border-radius: 14rpx;
+  margin-bottom: 24rpx;
+}
+
+.modal-spot-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1E293B;
+  display: block;
+}
+
+.modal-spot-quota {
+  font-size: 22rpx;
+  color: #64748B;
+  margin-top: 4rpx;
+  display: block;
+}
+
+.form-item {
+  margin-bottom: 24rpx;
+}
+
+.form-label {
+  font-size: 24rpx;
+  color: #475569;
+  margin-bottom: 10rpx;
+  display: block;
+}
+
+/* 输入框与日期选择框统一 80rpx 高度，垂直居中，避免 iOS 默认高度参差 */
+.form-input {
+  background-color: #F8FAFC;
+  border: 1.5rpx solid #CBD5E1;
+  border-radius: 12rpx;
+  height: 80rpx;
+  min-height: 80rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  color: #1E293B;
+  box-sizing: border-box;
+}
+
+.picker-val {
+  background-color: #F8FAFC;
+  border: 1.5rpx solid #CBD5E1;
+  border-radius: 12rpx;
+  height: 80rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  color: #1E293B;
+  box-sizing: border-box;
+}
+
+.picker-arrow {
+  font-size: 24rpx;
+  color: #1F487E;
+}
+
+.stepper {
+  background: #F8FAFC;
+  border: 1.5rpx solid #CBD5E1;
+  border-radius: 12rpx;
+  width: 280rpx;
+  height: 80rpx;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.stepper-btn {
+  width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+  color: #1F487E;
+  font-weight: 700;
+}
+
+.stepper-val {
+  flex: 1;
+  text-align: center;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #0F172A;
+}
+
+.modal-actions {
+  margin-top: 28rpx;
+  flex-shrink: 0;
+}
+
+/* 空状态 */
+.empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 30rpx;
+  color: var(--text-muted);
+}
+
+.empty-icon {
+  font-size: 80rpx;
+  margin-bottom: 20rpx;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: var(--text-sub);
+}

@@ -1,0 +1,112 @@
+<!-- pages/mine/mine.wxml - 年卡管家 -->
+<view class="mine-container">
+
+  <!-- 1. 年卡卡片形象 -->
+  <view class="tour-card-banner">
+    <view class="card-inner">
+      <view class="card-top flex-between">
+        <text class="card-issuer">京津冀名胜文化休闲旅游年卡</text>
+        <text class="vip-seal">2027 臻选版</text>
+      </view>
+      <view class="card-center">
+        <text class="card-slogan">畅游京津冀 · 精选 {{scenicCount}} 处优质文旅景区</text>
+      </view>
+      <view class="card-bottom flex-between">
+        <text class="card-validity">有效期：2026.09 ~ 2027.12 (含提前接待)</text>
+        <view class="card-tag">正品保障</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. 数据管理与备份 -->
+  <view class="card">
+    <text class="card-title">💾 我的数据管理与备份</text>
+    <view class="menu-list">
+      <view class="menu-item flex-between" bindtap="backupToClipboard">
+        <view class="menu-left flex-row">
+          <text class="menu-icon">💾</text>
+          <view class="menu-texts">
+            <text class="menu-name">备份全部数据到剪贴板</text>
+            <text class="menu-desc">打卡记录+年卡设置+心愿单打包为可恢复的备份码</text>
+          </view>
+        </view>
+        <text class="menu-arrow">➔</text>
+      </view>
+
+      <view class="menu-item flex-between" bindtap="restoreFromClipboard">
+        <view class="menu-left flex-row">
+          <text class="menu-icon">♻️</text>
+          <view class="menu-texts">
+            <text class="menu-name">从剪贴板恢复备份</text>
+            <text class="menu-desc">粘贴此前保存的备份码，一键恢复全部数据</text>
+          </view>
+        </view>
+        <text class="menu-arrow">➔</text>
+      </view>
+
+      <view class="menu-item flex-between" bindtap="exportRecords">
+        <view class="menu-left flex-row">
+          <text class="menu-icon">📋</text>
+          <view class="menu-texts">
+            <text class="menu-name">导出游玩战报（分享用）</text>
+            <text class="menu-desc">复制省钱战报文本发给朋友看，此格式不能用于恢复</text>
+          </view>
+        </view>
+        <text class="menu-arrow">➔</text>
+      </view>
+
+      <view class="menu-item flex-between" bindtap="openResetModal">
+        <view class="menu-left flex-row">
+          <text class="menu-icon">🗑️</text>
+          <view class="menu-texts">
+            <text class="menu-name text-danger">清空所有打卡记录</text>
+            <text class="menu-desc">重置所有景区的去过次数与回本统计</text>
+          </view>
+        </view>
+        <text class="menu-arrow">➔</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 3. 年卡使用规则与预约指南 (权威指南) -->
+  <view class="card">
+    <text class="card-title">📖 官方年卡使用规则与预约须知</text>
+    <view class="rule-box">
+      <view class="faq-item">
+        <text class="faq-q">Q: 哪些景区需要提前预约？怎么预约？</text>
+        <text class="faq-a">A: 带有“需提前预约”标签的景区（如汽车博物馆、富国海底世界、石景山游乐园等），需提前1天微信关注官方服务号【京津冀旅游年票】，进入“年卡预约”菜单选择景区和日期。</text>
+      </view>
+
+      <view class="faq-item">
+        <text class="faq-q">Q: 什么是“提前接待”？</text>
+        <text class="faq-a">A: 2027版年卡特别为持卡人开通了“提前接待”专属权益！部分景区在2026年9月或10月即可持卡免费入园游玩，无需等待至2027年1月。</text>
+      </view>
+
+      <view class="faq-item">
+        <text class="faq-q">Q: 年卡门票包含哪些内容？</text>
+        <text class="faq-a">A: 年卡仅包含景区首道大门票，不含景区内的二次消费、游乐设施、索道、摆渡车、餐饮等项目；部分景区有入园人数或儿童身高免票政策，具体以景区公示为准。</text>
+      </view>
+
+      <view class="faq-item">
+        <text class="faq-q">Q: 法定节假日能用吗？</text>
+        <text class="faq-a">A: 带有“节假日不可用”标记的景区（如元旦、春节、清明、五一、端午、中秋、国庆法定假日及调休连休期间）不可持卡入园，建议平峰期出游。</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 4. 数据来源与版权声明 -->
+  <view class="card">
+    <text class="card-title">ℹ️ 数据来源说明</text>
+    <view class="source-content" bindtap="copySourceUrl">
+      <text class="source-text">本小程序收录的全部景区使用规则、接待时间段、票价与额度严格基于官方 2027 臻选版景区目录：</text>
+      <text class="source-url">https://miniapp.zglynp.com/ml/2027ml/zhenxuan/</text>
+      <text class="copy-hint">（点击可复制链接在浏览器中查验）</text>
+    </view>
+  </view>
+
+  <!-- 版本标识 -->
+  <view class="footer-version">
+    <text>京津冀旅游年卡管家 v1.0.0</text>
+  </view>
+
+</view>
