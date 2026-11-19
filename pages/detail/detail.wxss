@@ -350,33 +350,39 @@
   font-weight: 600;
 }
 
-/* 去预约按钮（需预约景区显示，跳转官方预约小程序） */
-.booking-jump-btn {
-  display: inline-flex;
+/* 去预约按钮：状态横幅内整行大按钮（需预约景区显示，跳转官方预约小程序） */
+.booking-cta {
+  display: flex;
   align-items: center;
-  margin-top: 12rpx;
-  padding: 10rpx 24rpx;
+  justify-content: center;
+  margin-top: 18rpx;
+  padding: 20rpx 0;
   background: linear-gradient(135deg, #1F487E 0%, #2A5D9E 100%);
-  border-radius: 28rpx;
-  box-shadow: 0 4rpx 12rpx rgba(31, 72, 126, 0.25);
+  border-radius: 44rpx;
+  box-shadow: 0 6rpx 16rpx rgba(31, 72, 126, 0.3);
+}
+
+.booking-cta-hover {
+  opacity: 0.85;
+  transform: scale(0.98);
 }
 
 .bj-icon {
-  font-size: 22rpx;
-  margin-right: 8rpx;
+  font-size: 30rpx;
+  margin-right: 10rpx;
 }
 
 .bj-text {
-  font-size: 24rpx;
+  font-size: 30rpx;
   color: #FFFFFF;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.2;
 }
 
 .bj-arrow {
-  font-size: 22rpx;
+  font-size: 28rpx;
   color: #FDE68A;
-  margin-left: 8rpx;
+  margin-left: 10rpx;
   line-height: 1.2;
 }
 
