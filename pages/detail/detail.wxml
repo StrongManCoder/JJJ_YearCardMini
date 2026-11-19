@@ -145,7 +145,14 @@
         <view class="rule-line flex-row">
           <text class="rule-icon">📋</text>
           <text class="rule-label">预约要求：</text>
-          <text class="rule-val {{spot.booking_required ? 'text-danger font-bold' : ''}}">{{spot.booking_notice || (spot.booking_required ? '需提前预约' : '无需预约，持有效年卡直接核销')}}</text>
+          <view class="rule-val {{spot.booking_required ? 'text-danger font-bold' : ''}}">
+            <text>{{spot.booking_notice || (spot.booking_required ? '需提前预约' : '无需预约，持有效年卡直接核销')}}</text>
+            <view class="booking-jump-btn" wx:if="{{spot.booking_required}}" bindtap="goBooking">
+              <text class="bj-icon">🎫</text>
+              <text class="bj-text">去预约</text>
+              <text class="bj-arrow">→</text>
+            </view>
+          </view>
         </view>
 
         <view class="rule-line flex-row">

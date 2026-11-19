@@ -4,6 +4,9 @@ const locationUtil = require('../../utils/location.js');
 const timeMatcher = require('../../utils/timeMatcher.js');
 const storageUtil = require('../../utils/storage.js');
 
+// 官方预约小程序配置（京津冀文旅年卡）
+const BOOKING_APP_ID = 'wxe3b22925bc89aafa';
+
 Page({
   data: {
     spot: null,
@@ -119,6 +122,24 @@ Page({
   },
 
   // --- 打卡弹窗逻辑 ---
+
+  // 跳转到官方预约小程序（京津冀文旅年卡）
+  goBooking() {
+    wx.navigateToMiniProgram({
+      appId: BOOKING_APP_ID,
+      // 不传 path，跳对方首页（对方改版不影响入口稳定性），用户自行进入预约模块
+      envVersion: 'release',
+      fail: (err) => {
+        // 开发者工具不支持跨小程序跳转；真机上极少数失败时兜底提示
+        console.warn('[预约跳转] 失败:', err);
+        wx.showModal({
+          title: '请手动预约',
+          content: (this.data.spot.booking_notice || '该景区需提前预约') + '\n\n微信搜索小程序「京津冀文旅年卡」即可办理预约。',
+          showCancel: false
+        });
+      }
+    });
+  },
 
   openCheckinModal() {
     const todayStr = timeMatcher.formatDate(new Date());
