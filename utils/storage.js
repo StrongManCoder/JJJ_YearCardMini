@@ -37,13 +37,13 @@ function saveCheckinLogs(logs) {
 function getCardSettings() {
   try {
     const defaultSettings = {
-      cardPrice: 198, // 臻选版常见面值
+      cardPrice: 128, // 臻选版面值
       cardName: '2027京津冀旅游年卡 (臻选版)',
       validYear: '2027'
     };
     return Object.assign(defaultSettings, wx.getStorageSync(STORAGE_KEYS.CARD_SETTINGS) || {});
   } catch (e) {
-    return { cardPrice: 198, cardName: '2027京津冀旅游年卡 (臻选版)', validYear: '2027' };
+    return { cardPrice: 128, cardName: '2027京津冀旅游年卡 (臻选版)', validYear: '2027' };
   }
 }
 
@@ -181,7 +181,7 @@ function getGlobalStats(allScenics = []) {
     }
   }
 
-  const cardCost = Number(settings.cardPrice || 198);
+  const cardCost = Number(settings.cardPrice || 128);
   const returnRate = cardCost > 0 ? Math.round((totalSaved / cardCost) * 100) : 0;
   const isBreakEven = totalSaved >= cardCost;
 

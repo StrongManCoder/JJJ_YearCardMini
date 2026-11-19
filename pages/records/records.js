@@ -14,7 +14,7 @@ Page({
 
     // 成本编辑弹窗
     showCostModal: false,
-    tempCost: 198
+    tempCost: 128
   },
 
   onLoad() {
